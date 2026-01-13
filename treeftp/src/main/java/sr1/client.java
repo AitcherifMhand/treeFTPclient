@@ -1,5 +1,6 @@
 import java.io.*;
 import java.net.Socket;
+
 /**
  * Client class to connect to an FTP server, login, and enter passive mode.
  */
@@ -11,11 +12,13 @@ public class client {
     private PrintWriter writer;
     private String host;
     private int port;
+    
     // Constructor
     public client(String host, int port) {
         this.host = host;
         this.port = port;
     }
+    
     /**
      * Connects to the FTP server and reads the initial welcome message.
      * @throws IOException if an I/O error occurs when creating the socket or reading from it.
@@ -32,6 +35,7 @@ public class client {
         String response = readResponse();
         System.out.println("Server: " + response);
     }
+    
     /**
      * Reads a response from the server, handling multi-line responses.
      * @return The server's response as a String.
@@ -39,12 +43,9 @@ public class client {
      */
     public String readResponse() throws IOException {
         StringBuilder response = new StringBuilder();
-        String line;
-        line = reader.readLine();
-        if (line == null) {
-            throw new IOException("Connection closed by server");
-        }
-        response.append(line).append("\n");
+        String line = reader.readLine();
+        if (line == null) throw new IOException("Connection closed by server");
+        response.append(line).append("\n");        
         if (line.length() >= 4 && line.charAt(3) == '-') {
             String code = line.substring(0, 3);
             while ((line = reader.readLine()) != null) {
@@ -54,9 +55,9 @@ public class client {
                 }
             }
         }
-        
         return response.toString().trim();
     }
+    
     /**
      * Logs in to the FTP server using the provided username and password.
      * @param username The username to log in with.
@@ -72,13 +73,16 @@ public class client {
         response = readResponse();
         System.out.println("Server: " + response);
     }
+    
     /**
      * Sends a command to the FTP server.
      * @param command The command to send.
      */
     private void sendCommand(String command) {
-        writer.println(command);
+        writer.print(command + "\r\n");
+        writer.flush();
     }
+    
     /**
      * Enters passive mode and returns a new socket for data transfer.
      * @return A Socket connected to the server's passive mode data port.
@@ -88,22 +92,90 @@ public class client {
         sendCommand("PASV");
         String response = readResponse();
         System.out.println("Server: " + response);
-        // Parse PASV response format: 227 Entering Passive Mode (h1,h2,h3,h4,p1,p2)
+        // Parse PASV response format: 227 Entering Passive Mode (h1,h2,h3,h4,p1,p2).
+        // Remove the trailing period if it exists
+        response = response.replaceAll("\\.$", "");
         String[] parts = response.split("[,()]");
+        // Find the last two numeric parts
         int p1 = Integer.parseInt(parts[parts.length - 2].trim());
         int p2 = Integer.parseInt(parts[parts.length - 1].trim());
         int passivePort = (p1 * 256) + p2;
         Socket passiveSocket = new Socket(host, passivePort);
         return passiveSocket;
     }
-    public void disconnect() {
-        // TODO
+    
+    /**
+     * Lists files in the current directory.
+     * @throws IOException if an I/O error occurs during communication with the server.
+     */
+    public void listFiles() throws IOException {
+        Socket dataSocket = passiveMode();        
+        sendCommand("LIST");
+        String response = readResponse();
+        System.out.println("Server: " + response);    
+        BufferedReader dataReader = new BufferedReader(
+            new InputStreamReader(dataSocket.getInputStream())
+        );
+        System.out.println("\nDirectory listing:");
+        System.out.println("==================");
+        String line;
+        while ((line = dataReader.readLine()) != null) {
+            System.out.println(line);
         }
+        System.out.println("==================");
+        dataReader.close();
+        dataSocket.close();        
+        response = readResponse();
+        System.out.println("Server: " + response);
+    }
+    /**
+     * Changes to the parent directory on the FTP server.
+     * @throws IOException
+     */
+    public void changeParentDirectory() throws IOException {
+        sendCommand("CDUP");
+        String response = readResponse();
+        System.out.println("Server: " + response);
+    }
+    /**
+     * Changes the current working directory on the FTP server.
+     * @param directory
+     * @throws IOException
+     */
+    public void changetoDirectory(String directory) throws IOException {
+        sendCommand("CWD " + directory);
+        String response = readResponse();
+        System.out.println("Server: " + response);
+    }   
+    /**
+     * Disconnects from the FTP server.
+     */
+    public void disconnect() {
+        try {
+            if (writer != null) {
+                sendCommand("QUIT");
+                String response = readResponse();
+                System.out.println("Server: " + response);
+            }
+            if (reader != null) {
+                reader.close();
+            }
+            if (writer != null) {
+                writer.close();
+            }
+            if (controlSocket != null && !controlSocket.isClosed()) {
+                controlSocket.close();
+            }
+            System.out.println("Disconnected from server.");
+        } catch (IOException e) {
+            System.err.println("Error during disconnect: " + e.getMessage());
+        }
+    }
    
     // Main method to run the client
     public static void main(String[] args) {
-        if (args.length < 1) {
-            System.out.println("java client <server> [username] [password]");
+        if (args.length < 2) {
+            System.out.println("Usage: java client <server> <port> [username] [password]");
             System.exit(1);
         }
 
@@ -111,6 +183,7 @@ public class client {
         int port = Integer.parseInt(args[1]);
         String username = args.length > 2 ? args[2] : "anonymous";
         String password = args.length > 3 ? args[3] : "anonymous@";
+        boolean jsonMode = args.length > 4 && args[4].equalsIgnoreCase("-json");
         client client = new client(server, port);
 
         try {
@@ -121,12 +194,14 @@ public class client {
             client.login(username, password);
             
             System.out.println("\nConnection successful!");
-            client.passiveMode();
-
+            client.changeParentDirectory();
+            client.listFiles();
+            
+            client.disconnect();
             
         } catch (IOException e) {
             System.err.println("Error: " + e.getMessage());
             e.printStackTrace();
         }
     }
- }
+}
