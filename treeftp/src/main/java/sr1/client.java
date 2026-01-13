@@ -1,6 +1,6 @@
 import java.io.*;
 import java.net.Socket;
-
+import java.util.List;
 /**
  * Client class to connect to an FTP server, login, and enter passive mode.
  */
@@ -12,7 +12,6 @@ public class client {
     private PrintWriter writer;
     private String host;
     private int port;
-    
     // Constructor
     public client(String host, int port) {
         this.host = host;
@@ -57,7 +56,6 @@ public class client {
         }
         return response.toString().trim();
     }
-    
     /**
      * Logs in to the FTP server using the provided username and password.
      * @param username The username to log in with.
@@ -93,10 +91,8 @@ public class client {
         String response = readResponse();
         System.out.println("Server: " + response);
         // Parse PASV response format: 227 Entering Passive Mode (h1,h2,h3,h4,p1,p2).
-        // Remove the trailing period if it exists
         response = response.replaceAll("\\.$", "");
         String[] parts = response.split("[,()]");
-        // Find the last two numeric parts
         int p1 = Integer.parseInt(parts[parts.length - 2].trim());
         int p2 = Integer.parseInt(parts[parts.length - 1].trim());
         int passivePort = (p1 * 256) + p2;
@@ -146,7 +142,50 @@ public class client {
         sendCommand("CWD " + directory);
         String response = readResponse();
         System.out.println("Server: " + response);
-    }   
+    }
+    /**
+     * @return String the current working directory on the FTP server
+     * @throws IOException
+     */
+    public String printWorkingDirectory()throws IOException{
+        sendCommand("PWD");
+        String response = readResponse();
+        return response;
+    }
+public void tree(String path, int indent) throws IOException {
+    Socket dataSocket = passiveMode();
+    sendCommand("LIST " + path);    
+    String response = readResponse();
+    List<String> subDirectories = new java.util.ArrayList<>();
+    try (BufferedReader dataReader = new BufferedReader(
+            new InputStreamReader(dataSocket.getInputStream()))) {
+        String line;
+        while ((line = dataReader.readLine()) != null) {
+            String[] parts = line.split("\\s+");
+            if (parts.length < 9) continue;
+            StringBuilder nameBuilder = new StringBuilder();
+            for (int i = 8; i < parts.length; i++) {
+                nameBuilder.append(parts[i]).append(i == parts.length - 1 ? "" : " ");
+            }
+            String name = nameBuilder.toString();
+            if (name.equals(".") || name.equals("..")) continue;
+            for (int i = 0; i < indent; i++) System.out.print("│   ");
+            
+            if (line.startsWith("d")) {
+                System.out.println("├── [" + name + "]"); 
+                subDirectories.add(path.isEmpty() ? name : path + "/" + name);
+            } else {
+                System.out.println("├── " + name);
+            }
+        }
+    } finally {
+        dataSocket.close();
+        readResponse(); 
+    }
+    for (String subDir : subDirectories) {
+        tree(subDir, indent + 1);
+    }
+}
     /**
      * Disconnects from the FTP server.
      */
@@ -194,9 +233,7 @@ public class client {
             client.login(username, password);
             
             System.out.println("\nConnection successful!");
-            client.changeParentDirectory();
-            client.listFiles();
-            
+            client.tree("",0);
             client.disconnect();
             
         } catch (IOException e) {
