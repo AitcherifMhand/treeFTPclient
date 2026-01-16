@@ -1,8 +1,12 @@
+import java.io.*;
+import java.net.Socket;
+import java.util.List;
+
 public class Main {
-     // Main method to run the client
+     // Main method to run the Client
     public static void main(String[] args) {
         if (args.length < 2) {
-            System.out.println("Usage: java client <server> <port> [username] [password]");
+            System.out.println("Usage: java Client <server> <port> [username] [password]");
             System.exit(1);
         }
 
@@ -11,18 +15,18 @@ public class Main {
         String username = args.length > 2 ? args[2] : "anonymous";
         String password = args.length > 3 ? args[3] : "anonymous@";
         boolean jsonMode = args.length > 4 && args[4].equalsIgnoreCase("-json");
-        client client = new client(server, port);
+        Client Client = new Client(server, port);
 
         try {
             System.out.println("Connecting to " + server + "...");
-            client.connect();
+            Client.connect();
             
             System.out.println("\nLogging in as " + username + "...");
-            client.login(username, password);
+            Client.login(username, password);
             
             System.out.println("\nConnection successful!");
-            client.tree("",0);
-            client.disconnect();
+            Client.tree("",0);
+            Client.disconnect();
             
         } catch (IOException e) {
             System.err.println("Error: " + e.getMessage());

@@ -4,7 +4,7 @@ import java.util.List;
 /**
  * Client class to connect to an FTP server, login, and enter passive mode.
  */
-public class client {
+public class Client {
     // Control connection socket and I/O streams
     private Socket controlSocket;
     // Reader and writer for the control connection
@@ -13,7 +13,7 @@ public class client {
     private String host;
     private int port;
     // Constructor
-    public client(String host, int port) {
+    public Client(String host, int port) {
         this.host = host;
         this.port = port;
     }
@@ -32,7 +32,7 @@ public class client {
             true
         );
         String response = readResponse();
-        System.out.println("Server: " + response);
+        
     }
     
     /**
@@ -65,11 +65,11 @@ public class client {
     public void login(String username, String password) throws IOException {
         sendCommand("USER " + username);
         String response = readResponse();
-        System.out.println("Server: " + response);
+        
     
         sendCommand("PASS " + password);
         response = readResponse();
-        System.out.println("Server: " + response);
+        
     }
     
     /**
@@ -89,7 +89,7 @@ public class client {
     public Socket passiveMode() throws IOException {
         sendCommand("PASV");
         String response = readResponse();
-        System.out.println("Server: " + response);
+        
         // Parse PASV response format: 227 Entering Passive Mode (h1,h2,h3,h4,p1,p2).
         response = response.replaceAll("\\.$", "");
         String[] parts = response.split("[,()]");
@@ -108,7 +108,7 @@ public class client {
         Socket dataSocket = passiveMode();        
         sendCommand("LIST");
         String response = readResponse();
-        System.out.println("Server: " + response);    
+            
         BufferedReader dataReader = new BufferedReader(
             new InputStreamReader(dataSocket.getInputStream())
         );
@@ -122,7 +122,7 @@ public class client {
         dataReader.close();
         dataSocket.close();        
         response = readResponse();
-        System.out.println("Server: " + response);
+        
     }
     /**
      * Changes to the parent directory on the FTP server.
@@ -131,7 +131,7 @@ public class client {
     public void changeParentDirectory() throws IOException {
         sendCommand("CDUP");
         String response = readResponse();
-        System.out.println("Server: " + response);
+        
     }
     /**
      * Changes the current working directory on the FTP server.
@@ -141,7 +141,7 @@ public class client {
     public void changetoDirectory(String directory) throws IOException {
         sendCommand("CWD " + directory);
         String response = readResponse();
-        System.out.println("Server: " + response);
+        
     }
     /**
      * @return String the current working directory on the FTP server
@@ -194,7 +194,7 @@ public void tree(String path, int indent) throws IOException {
             if (writer != null) {
                 sendCommand("QUIT");
                 String response = readResponse();
-                System.out.println("Server: " + response);
+                
             }
             if (reader != null) {
                 reader.close();
