@@ -1,26 +1,31 @@
+package sr1;
 import java.io.*;
 import java.net.Socket;
 import java.util.List;
+import commands.*;
+
 /**
- * Client class to connect to an FTP server, login, and enter passive mode.
+ * Client class to connect to an FTP server
  */
 public class Client {
-    // Control connection socket and I/O streams
     private Socket controlSocket;
-    // Reader and writer for the control connection
     private BufferedReader reader;
     private PrintWriter writer;
     private String host;
     private int port;
-    // Constructor
+    
     public Client(String host, int port) {
         this.host = host;
         this.port = port;
     }
     
+    // Getter for host (needed by PasvCommand)
+    public String getHost() {
+        return host;
+    }
+    
     /**
-     * Connects to the FTP server and reads the initial welcome message.
-     * @throws IOException if an I/O error occurs when creating the socket or reading from it.
+     * Connects to the FTP server
      */
     public void connect() throws IOException {
         controlSocket = new Socket(host, port);
@@ -32,19 +37,18 @@ public class Client {
             true
         );
         String response = readResponse();
-        
+        // Welcome message - could log this
     }
     
     /**
-     * Reads a response from the server, handling multi-line responses.
-     * @return The server's response as a String.
-     * @throws IOException if an I/O error occurs when reading from the socket.
+     * Reads a response from the server (now public for Commands)
      */
     public String readResponse() throws IOException {
         StringBuilder response = new StringBuilder();
         String line = reader.readLine();
         if (line == null) throw new IOException("Connection closed by server");
         response.append(line).append("\n");        
+        
         if (line.length() >= 4 && line.charAt(3) == '-') {
             String code = line.substring(0, 3);
             while ((line = reader.readLine()) != null) {
@@ -56,119 +60,91 @@ public class Client {
         }
         return response.toString().trim();
     }
-    /**
-     * Logs in to the FTP server using the provided username and password.
-     * @param username The username to log in with.
-     * @param password The password to log in with.
-     * @throws IOException if an I/O error occurs during communication with the server.
-     */
-    public void login(String username, String password) throws IOException {
-        sendCommand("USER " + username);
-        String response = readResponse();
-        
-    
-        sendCommand("PASS " + password);
-        response = readResponse();
-        
-    }
     
     /**
-     * Sends a command to the FTP server.
-     * @param command The command to send.
+     * Sends a Command to the FTP server (now public for Commands)
      */
-    private void sendCommand(String command) {
-        writer.print(command + "\r\n");
+    public void sendCommand(String Command) {
+        writer.print(Command + "\r\n");
         writer.flush();
     }
     
     /**
-     * Enters passive mode and returns a new socket for data transfer.
-     * @return A Socket connected to the server's passive mode data port.
-     * @throws IOException if an I/O error occurs during communication with the server.
+     * Logs in using the Command pattern
      */
-    public Socket passiveMode() throws IOException {
-        sendCommand("PASV");
-        String response = readResponse();
+    public void login(String username, String password) throws IOException {
+        Commands userCmd = new UserCommand(this, username);
+        if (!userCmd.execute()) {
+            throw new IOException("USER Command failed");
+        }
         
-        // Parse PASV response format: 227 Entering Passive Mode (h1,h2,h3,h4,p1,p2).
-        response = response.replaceAll("\\.$", "");
-        String[] parts = response.split("[,()]");
-        int p1 = Integer.parseInt(parts[parts.length - 2].trim());
-        int p2 = Integer.parseInt(parts[parts.length - 1].trim());
-        int passivePort = (p1 * 256) + p2;
-        Socket passiveSocket = new Socket(host, passivePort);
-        return passiveSocket;
+        Commands passCmd = new PassCommand(this, password);
+        if (!passCmd.execute()) {
+            throw new IOException("PASS Command failed");
+        }
     }
     
     /**
-     * Lists files in the current directory.
-     * @throws IOException if an I/O error occurs during communication with the server.
+     * Lists files using the Command pattern
      */
-    public void listFiles() throws IOException {
-        Socket dataSocket = passiveMode();        
-        sendCommand("LIST");
-        String response = readResponse();
-            
-        BufferedReader dataReader = new BufferedReader(
-            new InputStreamReader(dataSocket.getInputStream())
-        );
-        System.out.println("\nDirectory listing:");
-        System.out.println("==================");
-        String line;
-        while ((line = dataReader.readLine()) != null) {
-            System.out.println(line);
+    public List<String> listFiles(String path) throws IOException {
+        ListCommand listCmd = new ListCommand(this, path);
+        if (!listCmd.execute()) {
+            throw new IOException("LIST Command failed");
         }
-        System.out.println("==================");
-        dataReader.close();
-        dataSocket.close();        
-        response = readResponse();
-        
+        return listCmd.getListing();
     }
+    
     /**
-     * Changes to the parent directory on the FTP server.
-     * @throws IOException
+     * Changes directory using the Command pattern
      */
-    public void changeParentDirectory() throws IOException {
-        sendCommand("CDUP");
-        String response = readResponse();
-        
+    public boolean changeDirectory(String directory) throws IOException {
+        Commands cwdCmd = new CwdCommand(this, directory);
+        return cwdCmd.execute();
     }
+    
     /**
-     * Changes the current working directory on the FTP server.
-     * @param directory
-     * @throws IOException
+     * Changes to parent directory using the Command pattern
      */
-    public void changetoDirectory(String directory) throws IOException {
-        sendCommand("CWD " + directory);
-        String response = readResponse();
-        
+    public boolean changeToParentDirectory() throws IOException {
+        Commands cdupCmd = new CdupCommand(this);
+        return cdupCmd.execute();
     }
+    
     /**
-     * @return String the current working directory on the FTP server
-     * @throws IOException
+     * Gets current working directory using the Command pattern
      */
-    public String printWorkingDirectory()throws IOException{
-        sendCommand("PWD");
-        String response = readResponse();
-        return response;
+    public String getCurrentDirectory() throws IOException {
+        PwdCommand pwdCmd = new PwdCommand(this);
+        if (!pwdCmd.execute()) {
+            throw new IOException("PWD Command failed");
+        }
+        return pwdCmd.getCurrentDirectory();
     }
-public void tree(String path, int indent) throws IOException {
-    Socket dataSocket = passiveMode();
-    sendCommand("LIST " + path);    
-    String response = readResponse();
-    List<String> subDirectories = new java.util.ArrayList<>();
-    try (BufferedReader dataReader = new BufferedReader(
-            new InputStreamReader(dataSocket.getInputStream()))) {
-        String line;
-        while ((line = dataReader.readLine()) != null) {
+    
+    /**
+     * Builds tree structure using Command pattern
+     */
+    public void tree(String path, int indent) throws IOException {
+        ListCommand listCmd = new ListCommand(this, path);
+        if (!listCmd.execute()) {
+            return;
+        }
+        List<String> listing = listCmd.getListing();
+        List<String> subDirectories = new java.util.ArrayList<>();
+        for (String line : listing) {
             String[] parts = line.split("\\s+");
-            if (parts.length < 9) continue;
+            if (parts.length < 9) {
+                continue;
+            }
+            
             StringBuilder nameBuilder = new StringBuilder();
             for (int i = 8; i < parts.length; i++) {
                 nameBuilder.append(parts[i]).append(i == parts.length - 1 ? "" : " ");
             }
             String name = nameBuilder.toString();
             if (name.equals(".") || name.equals("..")) continue;
+            
             for (int i = 0; i < indent; i++) System.out.print("│   ");
             
             if (line.startsWith("d")) {
@@ -178,37 +154,29 @@ public void tree(String path, int indent) throws IOException {
                 System.out.println("├── " + name);
             }
         }
-    } finally {
-        dataSocket.close();
-        readResponse(); 
+        
+        for (String subDir : subDirectories) {
+            tree(subDir, indent + 1);
+        }
     }
-    for (String subDir : subDirectories) {
-        tree(subDir, indent + 1);
-    }
-}
+
+    
     /**
-     * Disconnects from the FTP server.
+     * Disconnects using the Command pattern
      */
     public void disconnect() {
         try {
             if (writer != null) {
-                sendCommand("QUIT");
-                String response = readResponse();
-                
+                Commands quitCmd = new QuitCommand(this);
+                quitCmd.execute();
             }
-            if (reader != null) {
-                reader.close();
-            }
-            if (writer != null) {
-                writer.close();
-            }
+            if (reader != null) reader.close();
+            if (writer != null) writer.close();
             if (controlSocket != null && !controlSocket.isClosed()) {
                 controlSocket.close();
             }
-            System.out.println("Disconnected from server.");
         } catch (IOException e) {
             System.err.println("Error during disconnect: " + e.getMessage());
         }
     }
-   
 }

@@ -1,3 +1,4 @@
+package sr1;
 import java.io.*;
 import java.net.Socket;
 import java.util.List;
@@ -27,10 +28,10 @@ public class Main {
             System.out.println("\nConnection successful!");
             Client.tree("",0);
             Client.disconnect();
+            System.out.println("\nConnection closed!");
+
             
         } catch (IOException e) {
-            System.err.println("Error: " + e.getMessage());
-            e.printStackTrace();
-        }
+            System.err.println("Error: " + e.getMessage());        }
     }
 }
