@@ -10,10 +10,10 @@ public class Main {
         }
 
         String server = args[0];
-        int port = Integer.parseInt(args[1]);
-        String username = args.length > 2 ? args[2] : "anonymous";
-        String password = args.length > 3 ? args[3] : "anonymous@";
-        boolean jsonMode = args.length > 4 && args[4].equalsIgnoreCase("-json");
+        int port = 21;
+        String username = args.length > 1 ? args[1] : "anonymous";
+        String password = args.length > 2 ? args[2] : "anonymous@";
+        boolean jsonMode = args.length > 3 && args[3].equalsIgnoreCase("-json");
         
         Client client = new Client(server, port);
 
