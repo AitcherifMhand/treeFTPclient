@@ -4,16 +4,60 @@ import java.io.*;
 public class Main {
     // Main method to run the Client
     public static void main(String[] args) throws ConnectionException {
-        if (args.length < 2) {
-            System.out.println("Usage: java Client <server> <port> [username] [password] [-json]");
+        if (args.length < 1) {
+            System.out.println("Usage: java -jar TreeFtp.jar <server> [username] [password] [-json] [-depth N] [-bfs]");
+            System.out.println("Options:");
+            System.out.println("  -json       Output as JSON instead of text tree");
+            System.out.println("  -depth N    Limit tree depth to N levels");
+            System.out.println("  -bfs        Use breadth-first search instead of depth-first");
             System.exit(1);
         }
 
         String server = args[0];
         int port = 21;
-        String username = args.length > 1 ? args[1] : "anonymous";
-        String password = args.length > 2 ? args[2] : "anonymous@";
-        boolean jsonMode = args.length > 3 && args[3].equalsIgnoreCase("-json");
+        String username = "anonymous";
+        String password = "anonymous@";
+        boolean jsonMode = false;
+        boolean bfsMode = false;
+        int maxDepth = -1;
+        
+        int argIndex = 1;
+        
+        if (argIndex < args.length && !args[argIndex].startsWith("-")) {
+            username = args[argIndex++];
+        }
+        
+        if (argIndex < args.length && !args[argIndex].startsWith("-")) {
+            password = args[argIndex++];
+        }
+        
+        while (argIndex < args.length) {
+            String arg = args[argIndex];
+            
+            if (arg.equalsIgnoreCase("-json")) {
+                jsonMode = true;
+                argIndex++;
+            } else if (arg.equalsIgnoreCase("-bfs")) {
+                bfsMode = true;
+                argIndex++;
+            } else if (arg.equalsIgnoreCase("-depth")) {
+                if (argIndex + 1 < args.length) {
+                    try {
+                        maxDepth = Integer.parseInt(args[argIndex + 1]);
+                        argIndex += 2;
+                    } catch (NumberFormatException e) {
+                        System.err.println("Error: Invalid depth value: " + args[argIndex + 1]);
+                        System.exit(1);
+                    }
+                } else {
+                    System.err.println("Error: -depth option requires a numeric value");
+                    System.exit(1);
+                }
+            } else {
+                System.err.println("Error: Unknown option: " + arg);
+                System.exit(1);
+            }
+        }
         
         Client client = new Client(server, port);
 
@@ -25,13 +69,27 @@ public class Main {
             client.login(username, password);
             
             System.out.println("\nConnection successful!");
+            System.out.println("Traversal mode: " + (bfsMode ? "Breadth-First" : "Depth-First"));
+            if (maxDepth > 0) {
+                System.out.println("Max depth: " + maxDepth);
+            }
+            System.out.println();
             
             if (jsonMode) {
-                TreeNode root = client.buildTreeNode("", -1, 0);
+                TreeNode root;
+                if (bfsMode) {
+                    root = client.buildTreeNodeBFS("", maxDepth);
+                } else {
+                    root = client.buildTreeNode("", maxDepth, 0);
+                }
                 String json = JSONTreeBuilder.toJSON(root);
                 System.out.println(json);
             } else {
-                client.tree("", 0);
+                if (bfsMode) {
+                    client.treeBFS("", maxDepth);
+                } else {
+                    client.tree("", 0, maxDepth);
+                }
             }
             
             client.disconnect();
@@ -39,6 +97,7 @@ public class Main {
             
         } catch (IOException e) {
             System.err.println("Error: " + e.getMessage());
+            System.exit(1);
         }
     }
 }
