@@ -59,10 +59,122 @@ Cela rend le code facile à maintenir et à étendre si l'on souhaite ajouter de
     │               └── TreeNodeTest.java
 
 ```
-## How to Test:
+## Trace d'execution:
 
 ```bash
 ``
-mvn package
-java -jar TreeFtp.jar ftp.ubuntu.com
+mvn clean package
+java -jar target/TreeFtp.jar ftp.ubuntu.com
+// Options
+java -jar target/TreeFtp.jar 127.0.0.1 username password -port 2453 -json -bfs -depth 5 
 ``
+````
+-------------------------------
+
+```bash
+m-hand.ait-cherif.etu@a10p23:~/Desktop/sr1-tp1-ait-cherif/treeftp$ mvn clean package 
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------------< sr1:treeftp >-----------------------------
+[INFO] Building treeftp 1.0-SNAPSHOT
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-clean-plugin:3.4.0:clean (default-clean) @ treeftp ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ treeftp ---
+[INFO] skip non existing resourceDirectory /home/m1io/m-hand.ait-cherif.etu/Desktop/sr1-tp1-ait-cherif/treeftp/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ treeftp ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 14 source files with javac [debug release 11] to target/classes
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ treeftp ---
+[INFO] skip non existing resourceDirectory /home/m1io/m-hand.ait-cherif.etu/Desktop/sr1-tp1-ait-cherif/treeftp/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ treeftp ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 12 source files with javac [debug release 11] to target/test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.3.0:test (default-test) @ treeftp ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running sr1.ClientTest
+Connection attempt 1 of 3...
+Connection attempt 1 failed: invalid.host.nowhere
+Retrying in 2 seconds...
+Connection attempt 2 of 3...
+Connection attempt 2 failed: invalid.host.nowhere
+Retrying in 2 seconds...
+Connection attempt 3 of 3...
+Connection attempt 3 failed: invalid.host.nowhere
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.766 s -- in sr1.ClientTest
+[INFO] Running sr1.JSONTreeBuilderTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in sr1.JSONTreeBuilderTest
+[INFO] Running sr1.TreeNodeTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in sr1.TreeNodeTest
+[INFO] Running commands.QuitCommandTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in commands.QuitCommandTest
+[INFO] Running commands.CdupCommandTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in commands.CdupCommandTest
+[INFO] Running commands.CwdCommandTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in commands.CwdCommandTest
+[INFO] Running commands.CommandsTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in commands.CommandsTest
+[INFO] Running commands.PassCommandTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in commands.PassCommandTest
+[INFO] Running commands.PwdCommandTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in commands.PwdCommandTest
+[INFO] Running commands.ListCommandTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in commands.ListCommandTest
+[INFO] Running commands.PasvCommandTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in commands.PasvCommandTest
+[INFO] Running commands.UserCommandTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in commands.UserCommandTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 144, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- maven-jar-plugin:3.4.2:jar (default-jar) @ treeftp ---
+[INFO] Building jar: /home/m1io/m-hand.ait-cherif.etu/Desktop/sr1-tp1-ait-cherif/treeftp/target/treeftp-1.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- maven-shade-plugin:3.5.1:shade (default) @ treeftp ---
+[INFO] Including com.google.code.gson:gson:jar:2.10.1 in the shaded jar.
+[INFO] Dependency-reduced POM written at: /home/m1io/m-hand.ait-cherif.etu/Desktop/sr1-tp1-ait-cherif/treeftp/dependency-reduced-pom.xml
+[WARNING] gson-2.10.1.jar, treeftp-1.0-SNAPSHOT.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/MANIFEST.MF
+[WARNING] maven-shade-plugin has detected that some files are
+[WARNING] present in two or more JARs. When this happens, only one
+[WARNING] single version of the file is copied to the uber jar.
+[WARNING] Usually this is not harmful and you can skip these warnings,
+[WARNING] otherwise try to manually exclude artifacts based on
+[WARNING] mvn dependency:tree -Ddetail=true and the above output.
+[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+[INFO] Replacing /home/m1io/m-hand.ait-cherif.etu/Desktop/sr1-tp1-ait-cherif/treeftp/target/TreeFtp.jar with /home/m1io/m-hand.ait-cherif.etu/Desktop/sr1-tp1-ait-cherif/treeftp/target/treeftp-1.0-SNAPSHOT-shaded.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  7.001 s
+[INFO] Finished at: 2026-01-19T15:03:08+01:00
+[INFO] --------------------------------------------------
+m-hand.ait-cherif.etu@a10p23:~/Desktop/sr1-tp1-ait-cherif/treeftp$ java -jar target/TreeFtp.jar 127.0.0.1 -port 2453
+Connecting to 127.0.0.1...
+Connection attempt 1 of 3...
+Connected successfully!
+
+Logging in as anonymous...
+
+Connection successful!
+Traversal mode: Depth-First
+
+├── MONITORAT_Déclaration octobre 2025 Ait Cherif.pdf
+├── MONITORAT_Déclaration%20octobre%202025.xlsx_0.ods
+├── testserver.py
+
+Connection closed!
+
+```

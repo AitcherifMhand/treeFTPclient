@@ -54,12 +54,19 @@ public class Main {
                     System.exit(1);
                 }
             }else if (arg.equalsIgnoreCase("-port")) {
-                port = Integer.parseInt(args[argIndex + 1]);
-                argIndex++;
+               if (argIndex + 1 < args.length) {
+                    try {
+                        port = Integer.parseInt(args[argIndex + 1]);
+                        argIndex += 2;
+                    } catch (NumberFormatException e) {
+                        System.err.println("Error: Invalid port value: " + args[argIndex + 1]);
+                        System.exit(1);
+                    }
             } else {
                 System.err.println("Error: Unknown option: " + arg);
                 System.exit(1);
             }
+        }
         }
         
         Client client = new Client(server, port);
