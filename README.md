@@ -3,7 +3,7 @@
 
 ## Présentation:
 TreeFTP est un client FTP en Java conçu pour émuler la commande tree de Linux, avec des paramètres inspirés des commandes normalisées définies dans la RFC 959 pour l’envoi de données vers un serveur FTP.
-
+TreeFTP permet d'explorer l'arborescence des fichiers d'un serveur FTP pour m'afficher en mode texte (similaire à la commande tree), soit en format JSON .
 ### Conception
 - Le Design Pattern Command :
 Pour interagir avec le serveur FTP (envoyer un mot de passe, lister les fichiers, changer de dossier), je n'ai pas écrit de grosses fonctions complexes. À la place, j'utilise le Pattern Command :
@@ -19,6 +19,14 @@ Cela rend le code facile à maintenir et à étendre si l'on souhaite ajouter de
 
 - Le réseau n'est jamais fiable à 100% c'est pour cela j'ai ajouté Un système de tentatives automatiques (retries) en cas de perte de connexion.
 
+## Construction du JSON
+La génération du JSON repose sur la classe TreeNode qui représente chaque fichier et dossier. Chaque nœud contient son nom, son type (fichier ou répertoire) et la liste de ses enfants. La méthode buildTreeNode() parcourt récursivement le serveur FTP et construit cette structure en mémoire. Une fois l'arbre complet, la classe JSONTreeBuilder utilise la bibliothèque Gson pour sérialiser l'objet Java en JSON.
+
+## Parcours en Largeur (BFS)
+Le parcours breadth-first utilise une file (Queue) pour explorer le serveur niveau par niveau. On démarre avec le répertoire racine dans la queue, puis pour chaque élément qu'on retire de la file, on liste son contenu et on ajoute tous ses sous-répertoires à la fin de la queue. Pour l'affichage textuel, j'utilise une LinkedHashMap qui associe chaque niveau de profondeur à une liste de chaînes à afficher, ce qui permet de maintenir l'ordre d'exploration et d'afficher tous les éléments d'un même niveau ensemble.
+
+## Tolérance aux pannes :
+La tolérance aux pannes face aux déconnexions réseau est gérée sur trois phases. D'abord, lors de la connexion initiale, si le serveur ne répond pas, le client effectue jusqu'à 3 tentatives avec un délai de 2 secondes entre chacune. Ensuite, pendant le login, si la connexion est perdue après l'envoi du nom d'utilisateur mais avant le mot de passe, le client détecte l'erreur, se reconnecte automatiquement et réessaye la séquence complète USER/PASS. Enfin, pendant le parcours de l'arborescence, si une IOException contenant "Connection" est levée, elle est capturée et remontée avec un message explicite indiquant le dossier qui posait problème. J'ai aussi ajouté un timeout de 30 secondes sur le socket pour éviter de bloquer indéfiniment en cas de serveur qui ne répond plus.
 ## UML :
 ![uml](uml.png)
 ## Structure:
