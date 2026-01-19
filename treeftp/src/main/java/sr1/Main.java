@@ -53,6 +53,9 @@ public class Main {
                     System.err.println("Error: -depth option requires a numeric value");
                     System.exit(1);
                 }
+            }else if (arg.equalsIgnoreCase("-port")) {
+                port = Integer.parseInt(args[argIndex + 1]);
+                argIndex++;
             } else {
                 System.err.println("Error: Unknown option: " + arg);
                 System.exit(1);
