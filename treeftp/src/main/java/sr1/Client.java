@@ -18,6 +18,7 @@ public class Client {
     private static final int MAX_RETRIES = 3;
     private static final int RETRY_DELAY_MS = 2000;
     private static boolean dir_flag = false;
+    private static boolean info_flag = false;
     public Client(String host, int port) {
         this.host = host;
         this.port = port;
@@ -34,6 +35,12 @@ public class Client {
     }
     public static void setDirFlag(boolean flag) {
         dir_flag = flag;
+    }
+    public static void setInfoFlag(boolean flag) {
+        info_flag = flag;
+    }
+    public static boolean isInfoFlag(){
+        return info_flag;
     }
     /**
      * Connects to the FTP server with retry logic

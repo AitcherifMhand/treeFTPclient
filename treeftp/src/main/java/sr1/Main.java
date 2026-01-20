@@ -1,5 +1,6 @@
 package sr1;
 import java.io.*;
+import exception.*;
 
 public class Main {
     // Main method to run the Client
@@ -10,6 +11,8 @@ public class Main {
             System.out.println("  -json       Output as JSON instead of text tree");
             System.out.println("  -depth N    Limit tree depth to N levels");
             System.out.println("  -bfs        Use breadth-first search instead of depth-first");
+            System.out.println("  -dir        Print only directories");
+            System.out.println("  -f          Show full information for every entry ");
             System.exit(1);
         }
 
@@ -21,6 +24,7 @@ public class Main {
         boolean bfsMode = false;
         int maxDepth = -1;
         boolean dirMode = false;
+        boolean fullInfo = false;
         int argIndex = 1;
         
         if (argIndex < args.length && !args[argIndex].startsWith("-")) {
@@ -42,6 +46,9 @@ public class Main {
                 argIndex++;
             } else if (arg.equalsIgnoreCase("-dir")) {
                 bfsMode = true;
+                argIndex++;
+            }else if (arg.equalsIgnoreCase("-f")) {
+                fullInfo = true;
                 argIndex++;
             }else if (arg.equalsIgnoreCase("-depth")) {
                 if (argIndex + 1 < args.length) {
@@ -74,6 +81,7 @@ public class Main {
         
         Client client = new Client(server, port);
         Client.setDirFlag(dirMode);
+        Client.setInfoFlag(fullInfo);
         try {
             System.out.println("Connecting to " + server + "...");
             client.connect();
