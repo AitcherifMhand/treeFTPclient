@@ -20,7 +20,7 @@ public class Main {
         boolean jsonMode = false;
         boolean bfsMode = false;
         int maxDepth = -1;
-        
+        boolean dirMode = false;
         int argIndex = 1;
         
         if (argIndex < args.length && !args[argIndex].startsWith("-")) {
@@ -38,9 +38,12 @@ public class Main {
                 jsonMode = true;
                 argIndex++;
             } else if (arg.equalsIgnoreCase("-bfs")) {
+                dirMode = true;
+                argIndex++;
+            } else if (arg.equalsIgnoreCase("-dir")) {
                 bfsMode = true;
                 argIndex++;
-            } else if (arg.equalsIgnoreCase("-depth")) {
+            }else if (arg.equalsIgnoreCase("-depth")) {
                 if (argIndex + 1 < args.length) {
                     try {
                         maxDepth = Integer.parseInt(args[argIndex + 1]);
@@ -70,7 +73,7 @@ public class Main {
         }
         
         Client client = new Client(server, port);
-
+        Client.setDirFlag(dirMode);
         try {
             System.out.println("Connecting to " + server + "...");
             client.connect();
@@ -94,7 +97,12 @@ public class Main {
                 }
                 String json = JSONTreeBuilder.toJSON(root);
                 System.out.println(json);
-            } else {
+            }else(patternMatch){
+                if (bfsMode) {
+                    client.treeBFS("", maxDepth);
+                } else {
+                    client.tree("", 0, maxDepth);
+                } else {
                 if (bfsMode) {
                     client.treeBFS("", maxDepth);
                 } else {
@@ -107,7 +115,6 @@ public class Main {
             
         } catch (IOException e) {
             System.err.println("Error: " + e.getMessage());
-            System.exit(1);
         }
     }
 }

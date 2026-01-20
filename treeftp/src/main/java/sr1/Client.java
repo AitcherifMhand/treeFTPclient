@@ -16,7 +16,7 @@ public class Client {
     private int port;
     private static final int MAX_RETRIES = 3;
     private static final int RETRY_DELAY_MS = 2000;
-    
+    private static boolean dir_flag = false;
     public Client(String host, int port) {
         this.host = host;
         this.port = port;
@@ -25,7 +25,15 @@ public class Client {
     public String getHost() {
         return host;
     }
-    
+    public int getPort() {
+        return port;
+    }
+    public static boolean isDirFlag() {
+        return dir_flag;
+    }
+    public static void setDirFlag(boolean flag) {
+        dir_flag = flag;
+    }
     /**
      * Connects to the FTP server with retry logic
      */
@@ -123,7 +131,6 @@ public class Client {
             throw new IOException("Connection lost: " + e.getMessage(), e);
         }
     }
-    
     /**
      * Sends a command to the FTP server
      */
@@ -241,15 +248,15 @@ public class Client {
                 if (line.startsWith("d")) {
                     System.out.println("├── [" + name + "]"); 
                     subDirectories.add(path.isEmpty() ? name : path + "/" + name);
-                } else {
+                } else{
                     System.out.println("├── " + name);
                 }
             }
-            
-            for (String subDir : subDirectories) {
-                tree(subDir, indent + 1, maxDepth);
-            }
-            
+            if(!dir_flag){
+                for (String subDir : subDirectories) {
+                    tree(subDir, indent + 1, maxDepth);
+                }
+        }     
         } catch (IOException e) {
             if (e.getMessage().contains("Connection")) {
                 System.err.println("Connection lost while traversing: " + path);
