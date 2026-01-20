@@ -15,20 +15,7 @@ public class Tree {
     /**
      * Builds tree structure (text mode, depth-first)
      */
-    public void tree(String path, int indent, int maxDepth) throws IOException {
-        if (maxDepth >= 0 && indent >= maxDepth) {
-            return;
-        }
-        
-        try {
-            ListCommand listCmd = new ListCommand(this, path);
-            if (!listCmd.execute()) {
-                return;
-            }
-            
-            List<String> listing = listCmd.getListing();
-            List<String> subDirectories = new ArrayList<>();
-            
+    public void tree(String path, int indent, int maxDepth) throws IOException {        
             for (String line : listing) {
                 String[] parts = line.split("\\s+");
                 if (parts.length < 9) continue;
@@ -49,17 +36,11 @@ public class Tree {
                     System.out.println("├── " + name);
                 }
             }
-            if(!dir_flag){
+            
                 for (String subDir : subDirectories) {
                     tree(subDir, indent + 1, maxDepth);
-                }
-        }     
-        } catch (IOException e) {
-            if (e.getMessage().contains("Connection")) {
-                System.err.println("Connection lost while traversing: " + path);
-                throw e;
-            }
-        }
+                }       
+        } 
     }
     
     /**

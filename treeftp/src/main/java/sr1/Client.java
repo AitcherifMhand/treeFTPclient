@@ -142,7 +142,31 @@ public class Client {
         writer.print(command + "\r\n");
         writer.flush();
     }
-    
+    public void getTree(String path, int maxDepth, boolean bfsMode) throws IOException {
+            if (maxDepth >= 0 && indent >= maxDepth) {
+                return;
+            }
+            
+            try {
+                ListCommand listCmd = new ListCommand(this, path);
+                if (!listCmd.execute()) {
+                    return;
+                }
+                List<String> listing = listCmd.getListing();
+                Tree tree = new Tree(listing);
+                if (bfsMode) {
+                    tree.buildBfsTree(path, maxDepth);
+                } else {
+                    tree.buildDfsTree(path, maxDepth);
+                }
+        }
+        catch (IOException e) {
+                if (e.getMessage().contains("Connection")) {
+                    System.err.println("Connection lost while traversing: " + path);
+                    throw e;
+                }
+            }
+    } 
     /**
      * Logs in using the Command pattern with retry
      */
