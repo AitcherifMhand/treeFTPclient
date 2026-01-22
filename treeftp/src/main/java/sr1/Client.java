@@ -6,6 +6,7 @@ import java.util.*;
 import commands.*;
 import exception.*;
 import tree.*;
+
 /**
  * Client class to connect to an FTP server
  */
@@ -19,6 +20,7 @@ public class Client {
     private static final int RETRY_DELAY_MS = 2000;
     private static boolean dir_flag = false;
     private static boolean info_flag = false;
+    
     public Client(String host, int port) {
         this.host = host;
         this.port = port;
@@ -27,21 +29,27 @@ public class Client {
     public String getHost() {
         return host;
     }
+    
     public int getPort() {
         return port;
     }
+    
     public static boolean isDirFlag() {
         return dir_flag;
     }
+    
     public static void setDirFlag(boolean flag) {
         dir_flag = flag;
     }
+    
     public static void setInfoFlag(boolean flag) {
         info_flag = flag;
     }
-    public static boolean isInfoFlag(){
+    
+    public static boolean isInfoFlag() {
         return info_flag;
     }
+    
     /**
      * Connects to the FTP server with retry logic
      */
@@ -139,6 +147,7 @@ public class Client {
             throw new IOException("Connection lost: " + e.getMessage(), e);
         }
     }
+    
     /**
      * Sends a command to the FTP server
      */
@@ -149,30 +158,63 @@ public class Client {
         writer.print(command + "\r\n");
         writer.flush();
     }
+    
+    /**
+     * Gets and displays the directory tree (text mode)
+     */
     public void getTree(String path, int maxDepth, boolean bfsMode) throws IOException {
         try {
-                    ListCommand listCmd = new ListCommand(this, path);
-                    if (!listCmd.execute()) {
-                        System.err.println("Failed to list directory: " + path);
-                        return;
-                    }
-                    
-                    List<String> listing = listCmd.getListing();
-                    Tree tree = new Tree(this, listing);
-                    
-                    if (bfsMode) {
-                        tree.buildBfsTree(path, maxDepth);
-                    } else {
-                        tree.buildDfsTree(path, maxDepth);
-                    }
-                } catch (IOException e) {
-                    if (e.getMessage().contains("Connection")) {
-                        System.err.println("Connection lost while traversing: " + path);
-                        throw e;
-                    }
-                    throw e;
-                }
-    } 
+            ListCommand listCmd = new ListCommand(this, path);
+            if (!listCmd.execute()) {
+                System.err.println("Failed to list directory: " + path);
+                return;
+            }
+            
+            List<String> listing = listCmd.getListing();
+            Tree tree = new Tree(this, listing);
+            
+            if (bfsMode) {
+                tree.buildBfsTree(path, maxDepth);
+            } else {
+                tree.buildDfsTree(path, maxDepth);
+            }
+        } catch (IOException e) {
+            if (e.getMessage().contains("Connection")) {
+                System.err.println("Connection lost while traversing: " + path);
+                throw e;
+            }
+            throw e;
+        }
+    }
+    
+    /**
+     * Builds TreeNode structure for JSON output
+     */
+    public TreeNode buildTreeNodeStructure(String path, int maxDepth, boolean bfsMode) throws IOException {
+        try {
+            ListCommand listCmd = new ListCommand(this, path);
+            if (!listCmd.execute()) {
+                System.err.println("Failed to list directory: " + path);
+                return null;
+            }
+            
+            List<String> listing = listCmd.getListing();
+            Tree tree = new Tree(this, listing);
+            
+            if (bfsMode) {
+                return tree.buildTreeNodeBFS(path, maxDepth);
+            } else {
+                return tree.buildTreeNode(path, maxDepth, 0);
+            }
+        } catch (IOException e) {
+            if (e.getMessage().contains("Connection")) {
+                System.err.println("Connection lost while building tree: " + path);
+                throw e;
+            }
+            throw e;
+        }
+    }
+    
     /**
      * Logs in using the Command pattern with retry
      */

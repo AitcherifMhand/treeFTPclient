@@ -1,6 +1,7 @@
 package sr1;
 import java.io.*;
 import exception.*;
+import tree.*;
 
 public class Main {
     // Main method to run the Client
@@ -12,7 +13,7 @@ public class Main {
             System.out.println("  -depth N    Limit tree depth to N levels");
             System.out.println("  -bfs        Use breadth-first search instead of depth-first");
             System.out.println("  -dir        Print only directories");
-            System.out.println("  -full          Show full information for every entry");
+            System.out.println("  -f          Show full information for every entry");
             System.out.println("  -port N     Specify port number (default: 21)");
             System.exit(1);
         }
@@ -48,7 +49,7 @@ public class Main {
             } else if (arg.equalsIgnoreCase("-dir")) {
                 dirMode = true;
                 argIndex++;
-            } else if (arg.equalsIgnoreCase("-full")) {
+            } else if (arg.equalsIgnoreCase("-f")) {
                 fullInfo = true;
                 argIndex++;
             } else if (arg.equalsIgnoreCase("-depth")) {
@@ -95,22 +96,32 @@ public class Main {
             client.login(username, password);
             
             System.out.println("\nConnection successful!");
-            System.out.println("Traversal mode: " + (bfsMode ? "Breadth-First" : "Depth-First"));
-            if (maxDepth >= 0) {
-                System.out.println("Max depth: " + maxDepth);
+            if (!jsonMode) {
+                System.out.println("Traversal mode: " + (bfsMode ? "Breadth-First" : "Depth-First"));
+                if (maxDepth >= 0) {
+                    System.out.println("Max depth: " + maxDepth);
+                }
+                if (dirMode) {
+                    System.out.println("Filter: Directories only");
+                }
+                if (fullInfo) {
+                    System.out.println("Mode: Full information");
+                }
+                System.out.println();
             }
-            if (dirMode) {
-                System.out.println("Filter: Directories only");
-            }
-            if (fullInfo) {
-                System.out.println("Mode: Full information");
-            }
-            System.out.println();
             
-            client.getTree("", maxDepth, bfsMode);
+            if (jsonMode) {
+                TreeNode root = client.buildTreeNodeStructure("", maxDepth, bfsMode);
+                String json = JSONTreeBuilder.toJSON(root);
+                System.out.println(json);
+            } else {
+                client.getTree("", maxDepth, bfsMode);
+            }
             
             client.disconnect();
-            System.out.println("\nConnection closed!");
+            if (!jsonMode) {
+                System.out.println("\nConnection closed!");
+            }
             
         } catch (IOException e) {
             System.err.println("Error: " + e.getMessage());
