@@ -6,13 +6,14 @@ public class Main {
     // Main method to run the Client
     public static void main(String[] args) throws ConnectionException {
         if (args.length < 1) {
-            System.out.println("Usage: java -jar TreeFtp.jar <server> [username] [password] [-json] [-depth N] [-bfs]");
+            System.out.println("Usage: java -jar TreeFtp.jar <server> [username] [password] [-json] [-depth N] [-bfs] [-dir] [-f] [-port N]");
             System.out.println("Options:");
             System.out.println("  -json       Output as JSON instead of text tree");
             System.out.println("  -depth N    Limit tree depth to N levels");
             System.out.println("  -bfs        Use breadth-first search instead of depth-first");
             System.out.println("  -dir        Print only directories");
-            System.out.println("  -f          Show full information for every entry ");
+            System.out.println("  -full          Show full information for every entry");
+            System.out.println("  -port N     Specify port number (default: 21)");
             System.exit(1);
         }
 
@@ -42,15 +43,15 @@ public class Main {
                 jsonMode = true;
                 argIndex++;
             } else if (arg.equalsIgnoreCase("-bfs")) {
-                dirMode = true;
-                argIndex++;
-            } else if (arg.equalsIgnoreCase("-dir")) {
                 bfsMode = true;
                 argIndex++;
-            }else if (arg.equalsIgnoreCase("-f")) {
+            } else if (arg.equalsIgnoreCase("-dir")) {
+                dirMode = true;
+                argIndex++;
+            } else if (arg.equalsIgnoreCase("-full")) {
                 fullInfo = true;
                 argIndex++;
-            }else if (arg.equalsIgnoreCase("-depth")) {
+            } else if (arg.equalsIgnoreCase("-depth")) {
                 if (argIndex + 1 < args.length) {
                     try {
                         maxDepth = Integer.parseInt(args[argIndex + 1]);
@@ -63,8 +64,8 @@ public class Main {
                     System.err.println("Error: -depth option requires a numeric value");
                     System.exit(1);
                 }
-            }else if (arg.equalsIgnoreCase("-port")) {
-               if (argIndex + 1 < args.length) {
+            } else if (arg.equalsIgnoreCase("-port")) {
+                if (argIndex + 1 < args.length) {
                     try {
                         port = Integer.parseInt(args[argIndex + 1]);
                         argIndex += 2;
@@ -72,18 +73,22 @@ public class Main {
                         System.err.println("Error: Invalid port value: " + args[argIndex + 1]);
                         System.exit(1);
                     }
+                } else {
+                    System.err.println("Error: -port option requires a numeric value");
+                    System.exit(1);
+                }
             } else {
                 System.err.println("Error: Unknown option: " + arg);
                 System.exit(1);
             }
         }
-        }
         
         Client client = new Client(server, port);
         Client.setDirFlag(dirMode);
         Client.setInfoFlag(fullInfo);
+        
         try {
-            System.out.println("Connecting to " + server + "...");
+            System.out.println("Connecting to " + server + ":" + port + "...");
             client.connect();
             
             System.out.println("\nLogging in as " + username + "...");
@@ -91,38 +96,25 @@ public class Main {
             
             System.out.println("\nConnection successful!");
             System.out.println("Traversal mode: " + (bfsMode ? "Breadth-First" : "Depth-First"));
-            if (maxDepth > 0) {
+            if (maxDepth >= 0) {
                 System.out.println("Max depth: " + maxDepth);
+            }
+            if (dirMode) {
+                System.out.println("Filter: Directories only");
+            }
+            if (fullInfo) {
+                System.out.println("Mode: Full information");
             }
             System.out.println();
             
-            if (jsonMode) {
-                TreeNode root;
-                if (bfsMode) {
-                    root = client.buildTreeNodeBFS("", maxDepth);
-                } else {
-                    root = client.buildTreeNode("", maxDepth, 0);
-                }
-                String json = JSONTreeBuilder.toJSON(root);
-                System.out.println(json);
-            }else(patternMatch){
-                if (bfsMode) {
-                    client.treeBFS("", maxDepth);
-                } else {
-                    client.tree("", 0, maxDepth);
-                } else {
-                if (bfsMode) {
-                    client.treeBFS("", maxDepth);
-                } else {
-                    client.tree("", 0, maxDepth);
-                }
-            }
+            client.getTree("", maxDepth, bfsMode);
             
             client.disconnect();
             System.out.println("\nConnection closed!");
             
         } catch (IOException e) {
             System.err.println("Error: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 }

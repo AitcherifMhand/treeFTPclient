@@ -1,0 +1,13 @@
+/home/m1io/m-hand.ait-cherif.etu/sr1-tp1-ait-cherif/treeftp/src/test/java/sr1/ClientTest.java
+/home/m1io/m-hand.ait-cherif.etu/sr1-tp1-ait-cherif/treeftp/src/test/java/sr1/commands/CdupCommandTest.java
+/home/m1io/m-hand.ait-cherif.etu/sr1-tp1-ait-cherif/treeftp/src/test/java/sr1/commands/CommandsTest.java
+/home/m1io/m-hand.ait-cherif.etu/sr1-tp1-ait-cherif/treeftp/src/test/java/sr1/commands/CwdCommandTest.java
+/home/m1io/m-hand.ait-cherif.etu/sr1-tp1-ait-cherif/treeftp/src/test/java/sr1/commands/ListCommandTest.java
+/home/m1io/m-hand.ait-cherif.etu/sr1-tp1-ait-cherif/treeftp/src/test/java/sr1/commands/PassCommandTest.java
+/home/m1io/m-hand.ait-cherif.etu/sr1-tp1-ait-cherif/treeftp/src/test/java/sr1/commands/PasvCommandTest.java
+/home/m1io/m-hand.ait-cherif.etu/sr1-tp1-ait-cherif/treeftp/src/test/java/sr1/commands/PwdCommandTest.java
+/home/m1io/m-hand.ait-cherif.etu/sr1-tp1-ait-cherif/treeftp/src/test/java/sr1/commands/QuitCommandTest.java
+/home/m1io/m-hand.ait-cherif.etu/sr1-tp1-ait-cherif/treeftp/src/test/java/sr1/commands/UserCommandTest.java
+/home/m1io/m-hand.ait-cherif.etu/sr1-tp1-ait-cherif/treeftp/src/test/java/sr1/tree/JSONTreeBuilderTest.java
+/home/m1io/m-hand.ait-cherif.etu/sr1-tp1-ait-cherif/treeftp/src/test/java/sr1/tree/TreeNodeTest.java
+/home/m1io/m-hand.ait-cherif.etu/sr1-tp1-ait-cherif/treeftp/src/test/java/sr1/tree/TreeTest.java
