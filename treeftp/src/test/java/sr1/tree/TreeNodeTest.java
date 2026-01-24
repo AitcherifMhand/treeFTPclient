@@ -1,4 +1,4 @@
-package tree;
+package sr1.tree;
 
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;

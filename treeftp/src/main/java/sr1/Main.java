@@ -1,7 +1,7 @@
 package sr1;
 import java.io.*;
-import exception.*;
-import tree.*;
+import sr1.exception.*;
+import sr1.tree.*;
 
 public class Main {
     // Main method to run the Client

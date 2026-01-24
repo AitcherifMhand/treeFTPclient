@@ -1,4 +1,4 @@
-package commands;
+package sr1.commands;
 
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;

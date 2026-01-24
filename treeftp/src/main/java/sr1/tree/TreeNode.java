@@ -1,14 +1,14 @@
-package tree;
+package sr1.tree;
 import java.util.ArrayList;
 import java.util.List;
 
 public class TreeNode {
     private String name;
-    private String type; // "directory" or "file"
+    private NodeType type; // "directory" or "file"
     private String path;
     private List<TreeNode> children;
     
-    public TreeNode(String name, String type, String path) {
+    public TreeNode(String name, NodeType type, String path) {
         this.name = name;
         this.type = type;
         this.path = path;
@@ -19,7 +19,7 @@ public class TreeNode {
         return name;
     }
     
-    public String getType() {
+    public NodeType getType() {
         return type;
     }
     
@@ -34,8 +34,5 @@ public class TreeNode {
     public void addChild(TreeNode child) {
         children.add(child);
     }
-    
-    public boolean isDirectory() {
-        return "directory".equals(type);
-    }
+
 }

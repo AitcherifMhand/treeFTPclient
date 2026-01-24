@@ -1,4 +1,4 @@
-package commands;
+package sr1.commands;
 import java.io.IOException;
 import sr1.Client;
 

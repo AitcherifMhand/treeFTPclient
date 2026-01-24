@@ -1,4 +1,4 @@
-package commands;
+package sr1.commands;
 import java.io.*;
 import sr1.Client;
 public abstract class Commands{

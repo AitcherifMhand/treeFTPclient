@@ -3,9 +3,9 @@ import java.io.*;
 import java.net.Socket;
 import java.net.SocketException;
 import java.util.*;
-import commands.*;
-import exception.*;
-import tree.*;
+import sr1.commands.*;
+import sr1.exception.*;
+import sr1.tree.*;
 
 /**
  * Client class to connect to an FTP server

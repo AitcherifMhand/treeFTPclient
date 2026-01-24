@@ -1,8 +1,8 @@
-package tree;
+package sr1.tree;
 import java.io.IOException;
 import java.util.*;
 import sr1.Client;
-import commands.*;
+import sr1.commands.*;
 
 /**
  * Tree structure representation
@@ -129,13 +129,25 @@ public class Tree {
     /**
      * Builds tree structure using breadth-first search (text mode)
      * This processes directories level by level but prints in tree order
+     *@param path Starting directory path
+     *@param maxDepth Maximum depth to traverse
+     * @throws IOException 
      */
-    private void treeBFS(String path, int maxDepth) throws IOException {
+private void treeBFS(String path, int maxDepth) throws IOException {
     Queue<PathDepthPair> queue = new LinkedList<>();
     queue.add(new PathDepthPair(path, 0, null));
     
     Map<String, List<TreePrintNode>> childrenByParent = new LinkedHashMap<>();
     childrenByParent.put("", new ArrayList<>());
+    
+    String initialDir = null;
+    try {
+        PwdCommand pwdCmd = new PwdCommand(client);
+        if (pwdCmd.execute()) {
+            initialDir = pwdCmd.getCurrentDirectory();
+        }
+    } catch (IOException e) {
+    }
     
     while (!queue.isEmpty()) {
         PathDepthPair current = queue.poll();
@@ -148,6 +160,11 @@ public class Tree {
         }
         
         try {
+            if (initialDir != null && depth > 0) {
+                CwdCommand resetCmd = new CwdCommand(client, initialDir);
+                resetCmd.execute();
+            }
+            
             if (!currentPath.isEmpty()) {
                 CwdCommand cwdCmd = new CwdCommand(client, currentPath);
                 if (!cwdCmd.execute()) {
@@ -157,10 +174,6 @@ public class Tree {
             
             ListCommand listCmd = new ListCommand(client);
             if (!listCmd.execute()) {
-                if (!currentPath.isEmpty()) {
-                    CdupCommand cdupCmd = new CdupCommand(client);
-                    cdupCmd.execute();
-                }
                 continue;
             }
             
@@ -186,7 +199,9 @@ public class Tree {
                     continue;
                 }
                 
-                TreePrintNode printNode = new TreePrintNode(name, depth, isDirectory, line, name, currentPath);
+                String childFullPath = currentPath.isEmpty() ? name : currentPath + "/" + name;
+                
+                TreePrintNode printNode = new TreePrintNode(name, depth, isDirectory, line, childFullPath, currentPath);
                 
                 if (!childrenByParent.containsKey(currentPath)) {
                     childrenByParent.put(currentPath, new ArrayList<>());
@@ -194,13 +209,8 @@ public class Tree {
                 childrenByParent.get(currentPath).add(printNode);
                 
                 if (isDirectory) {
-                    queue.add(new PathDepthPair(name, depth + 1, currentPath));
+                    queue.add(new PathDepthPair(childFullPath, depth + 1, currentPath));
                 }
-            }
-            
-            if (!currentPath.isEmpty()) {
-                CdupCommand cdupCmd = new CdupCommand(client);
-                cdupCmd.execute();
             }
             
         } catch (IOException e) {
@@ -211,9 +221,22 @@ public class Tree {
         }
     }
     
+    if (initialDir != null) {
+        try {
+            CwdCommand resetCmd = new CwdCommand(client, initialDir);
+            resetCmd.execute();
+        } catch (IOException e) {
+        }
+    }
+    
     printTree(childrenByParent, "", 0);
 }
-
+/**
+ * Prints the tree structure recursively
+ * @param childrenByParent
+ * @param currentPath
+ * @param depth
+ */
 private void printTree(Map<String, List<TreePrintNode>> childrenByParent, String currentPath, int depth) {
     List<TreePrintNode> children = childrenByParent.get(currentPath);
     if (children == null || children.isEmpty()) {
@@ -236,7 +259,7 @@ private void printTree(Map<String, List<TreePrintNode>> childrenByParent, String
             } else {
                 System.out.println(prefix + "[" + node.name + "]");
             }
-            printTree(childrenByParent, node.name, depth + 1);
+            printTree(childrenByParent, node.path, depth + 1);
         } else {
             if (Client.isInfoFlag()) {
                 System.out.println(prefix + node.name + " " + node.fullLine);
@@ -246,9 +269,13 @@ private void printTree(Map<String, List<TreePrintNode>> childrenByParent, String
         }
     }
 }
-    
+  
     /**
      * Builds tree structure and returns TreeNode (for JSON, depth-first)
+     *@param path Current directory path
+     *@param maxDepth Maximum depth to traverse
+     *@param currentDepth Current depth in recursion
+     *@return Root TreeNode of the built structure 
      */
     public TreeNode buildTreeNode(String path, int maxDepth, int currentDepth) throws IOException {
         if (maxDepth >= 0 && currentDepth >= maxDepth) {
@@ -256,7 +283,7 @@ private void printTree(Map<String, List<TreePrintNode>> childrenByParent, String
         }
         
         String dirName = path.isEmpty() ? "/" : path.substring(path.lastIndexOf('/') + 1);
-        TreeNode node = new TreeNode(dirName, "directory", path);
+        TreeNode node = new TreeNode(dirName, NodeType.DIRECTORY, path);
         
         try {
             ListCommand listCmd = new ListCommand(client, path);
@@ -288,7 +315,7 @@ private void printTree(Map<String, List<TreePrintNode>> childrenByParent, String
                         node.addChild(childNode);
                     }
                 } else {
-                    TreeNode fileNode = new TreeNode(name, "file", childPath);
+                    TreeNode fileNode = new TreeNode(name, NodeType.FILE, childPath);
                     node.addChild(fileNode);
                 }
             }
@@ -308,7 +335,7 @@ private void printTree(Map<String, List<TreePrintNode>> childrenByParent, String
      */
     public TreeNode buildTreeNodeBFS(String path, int maxDepth) throws IOException {
         String rootName = path.isEmpty() ? "/" : path.substring(path.lastIndexOf('/') + 1);
-        TreeNode root = new TreeNode(rootName, "directory", path);
+        TreeNode root = new TreeNode(rootName, NodeType.DIRECTORY, path);
         
         Queue<TreeNodeDepthPair> queue = new LinkedList<>();
         queue.add(new TreeNodeDepthPair(root, path, 0));
@@ -348,11 +375,11 @@ private void printTree(Map<String, List<TreePrintNode>> childrenByParent, String
                     String childPath = currentPath.isEmpty() ? name : currentPath + "/" + name;
                     
                     if (line.startsWith("d")) {
-                        TreeNode childNode = new TreeNode(name, "directory", childPath);
+                        TreeNode childNode = new TreeNode(name, NodeType.DIRECTORY, childPath);
                         currentNode.addChild(childNode);
                         queue.add(new TreeNodeDepthPair(childNode, childPath, depth + 1));
                     } else {
-                        TreeNode fileNode = new TreeNode(name, "file", childPath);
+                        TreeNode fileNode = new TreeNode(name, NodeType.FILE, childPath);
                         currentNode.addChild(fileNode);
                     }
                 }

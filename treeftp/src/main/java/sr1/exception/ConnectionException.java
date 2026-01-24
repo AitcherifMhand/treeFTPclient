@@ -1,4 +1,4 @@
-package exception;
+package sr1.exception;
 
 public class ConnectionException extends Exception {
     
