@@ -10,15 +10,15 @@ class TreeNodeTest {
     
     @BeforeEach
     void setUp() {
-        node = new TreeNode("test", "directory", "/test");
+        node = new TreeNode("test", NodeType.DIRECTORY, "/test");
     }
     
     @Test
     void testTreeNodeConstructor() {
-        TreeNode node = new TreeNode("test", "directory", "/test");
+        TreeNode node = new TreeNode("test", NodeType.DIRECTORY, "/test");
         
         assertEquals("test", node.getName());
-        assertEquals("directory", node.getType());
+        assertEquals(NodeType.DIRECTORY, node.getType());
         assertEquals("/test", node.getPath());
         assertNotNull(node.getChildren());
         assertTrue(node.getChildren().isEmpty());
@@ -26,10 +26,10 @@ class TreeNodeTest {
     
     @Test
     void testTreeNodeWithFileType() {
-        TreeNode fileNode = new TreeNode("file.txt", "file", "/path/file.txt");
+        TreeNode fileNode = new TreeNode("file.txt", NodeType.FILE, "/path/file.txt");
         
         assertEquals("file.txt", fileNode.getName());
-        assertEquals("file", fileNode.getType());
+        assertEquals(NodeType.FILE, fileNode.getType());
         assertEquals("/path/file.txt", fileNode.getPath());
     }
     
@@ -40,7 +40,7 @@ class TreeNodeTest {
     
     @Test
     void testGetType() {
-        assertEquals("directory", node.getType());
+        assertEquals(NodeType.DIRECTORY, node.getType());
     }
     
     @Test
@@ -56,27 +56,9 @@ class TreeNodeTest {
     }
     
     @Test
-    void testIsDirectoryForDirectory() {
-        TreeNode dirNode = new TreeNode("folder", "directory", "/folder");
-        assertTrue(dirNode.isDirectory());
-    }
-    
-    @Test
-    void testIsDirectoryForFile() {
-        TreeNode fileNode = new TreeNode("file.txt", "file", "/file.txt");
-        assertFalse(fileNode.isDirectory());
-    }
-    
-    @Test
-    void testIsDirectoryWithInvalidType() {
-        TreeNode invalidNode = new TreeNode("invalid", "other", "/invalid");
-        assertFalse(invalidNode.isDirectory());
-    }
-    
-    @Test
     void testAddChild() {
-        TreeNode parent = new TreeNode("parent", "directory", "/parent");
-        TreeNode child = new TreeNode("child", "file", "/parent/child");
+        TreeNode parent = new TreeNode("parent", NodeType.DIRECTORY, "/parent");
+        TreeNode child = new TreeNode("child", NodeType.FILE, "/parent/child");
         
         parent.addChild(child);
         
@@ -86,9 +68,9 @@ class TreeNodeTest {
     
     @Test
     void testAddMultipleChildren() {
-        TreeNode parent = new TreeNode("parent", "directory", "/parent");
-        TreeNode child1 = new TreeNode("child1", "file", "/parent/child1");
-        TreeNode child2 = new TreeNode("child2", "directory", "/parent/child2");
+        TreeNode parent = new TreeNode("parent", NodeType.DIRECTORY, "/parent");
+        TreeNode child1 = new TreeNode("child1", NodeType.FILE, "/parent/child1");
+        TreeNode child2 = new TreeNode("child2", NodeType.DIRECTORY, "/parent/child2");
         
         parent.addChild(child1);
         parent.addChild(child2);
@@ -100,10 +82,10 @@ class TreeNodeTest {
     
     @Test
     void testAddChildMaintainsOrder() {
-        TreeNode parent = new TreeNode("parent", "directory", "/parent");
-        TreeNode child1 = new TreeNode("first", "file", "/parent/first");
-        TreeNode child2 = new TreeNode("second", "file", "/parent/second");
-        TreeNode child3 = new TreeNode("third", "file", "/parent/third");
+        TreeNode parent = new TreeNode("parent", NodeType.DIRECTORY, "/parent");
+        TreeNode child1 = new TreeNode("first", NodeType.FILE, "/parent/first");
+        TreeNode child2 = new TreeNode("second", NodeType.FILE, "/parent/second");
+        TreeNode child3 = new TreeNode("third", NodeType.FILE, "/parent/third");
         
         parent.addChild(child1);
         parent.addChild(child2);
@@ -116,13 +98,13 @@ class TreeNodeTest {
     
     @Test
     void testChildrenListIsModifiable() {
-        TreeNode parent = new TreeNode("parent", "directory", "/parent");
-        TreeNode child = new TreeNode("child", "file", "/parent/child");
+        TreeNode parent = new TreeNode("parent", NodeType.DIRECTORY, "/parent");
+        TreeNode child = new TreeNode("child", NodeType.FILE, "/parent/child");
         
         parent.addChild(child);
         List<TreeNode> children = parent.getChildren();
         
-        TreeNode anotherChild = new TreeNode("another", "file", "/parent/another");
+        TreeNode anotherChild = new TreeNode("another", NodeType.FILE, "/parent/another");
         parent.addChild(anotherChild);
         
         assertEquals(2, children.size());
@@ -130,7 +112,7 @@ class TreeNodeTest {
     
     @Test
     void testTreeNodeWithEmptyName() {
-        TreeNode emptyNameNode = new TreeNode("", "file", "/");
+        TreeNode emptyNameNode = new TreeNode("", NodeType.FILE, "/");
         assertEquals("", emptyNameNode.getName());
     }
     
@@ -140,13 +122,12 @@ class TreeNodeTest {
         assertNull(nullNode.getName());
         assertNull(nullNode.getType());
         assertNull(nullNode.getPath());
-        assertFalse(nullNode.isDirectory()); 
     }
     
     @Test
     void testTreeNodeWithSpecialCharacters() {
         TreeNode specialNode = new TreeNode("file with spaces & symbols!@#.txt", 
-                                           "file", 
+                                           NodeType.FILE, 
                                            "/path/to/file with spaces & symbols!@#.txt");
         assertEquals("file with spaces & symbols!@#.txt", specialNode.getName());
     }
@@ -154,14 +135,14 @@ class TreeNodeTest {
     @Test
     void testTreeNodeWithLongPath() {
         String longPath = "/very/long/path/with/many/nested/directories/and/subdirectories/file.txt";
-        TreeNode longPathNode = new TreeNode("file.txt", "file", longPath);
+        TreeNode longPathNode = new TreeNode("file.txt", NodeType.FILE, longPath);
         assertEquals(longPath, longPathNode.getPath());
     }
     
     @Test
     void testAddSameChildMultipleTimes() {
-        TreeNode parent = new TreeNode("parent", "directory", "/parent");
-        TreeNode child = new TreeNode("child", "file", "/parent/child");
+        TreeNode parent = new TreeNode("parent", NodeType.DIRECTORY, "/parent");
+        TreeNode child = new TreeNode("child", NodeType.FILE, "/parent/child");
         
         parent.addChild(child);
         parent.addChild(child);
@@ -171,10 +152,10 @@ class TreeNodeTest {
     
     @Test
     void testNestedDirectoryStructure() {
-        TreeNode root = new TreeNode("root", "directory", "/");
-        TreeNode dir1 = new TreeNode("dir1", "directory", "/dir1");
-        TreeNode dir2 = new TreeNode("dir2", "directory", "/dir1/dir2");
-        TreeNode file = new TreeNode("file.txt", "file", "/dir1/dir2/file.txt");
+        TreeNode root = new TreeNode("root", NodeType.DIRECTORY, "/");
+        TreeNode dir1 = new TreeNode("dir1", NodeType.DIRECTORY, "/dir1");
+        TreeNode dir2 = new TreeNode("dir2", NodeType.DIRECTORY, "/dir1/dir2");
+        TreeNode file = new TreeNode("file.txt", NodeType.FILE, "/dir1/dir2/file.txt");
         
         dir2.addChild(file);
         dir1.addChild(dir2);

@@ -12,9 +12,9 @@ class JSONTreeBuilderTest {
     
     @BeforeEach
     void setUp() {
-        rootNode = new TreeNode("root", "directory", "/");
-        childDir = new TreeNode("documents", "directory", "/documents");
-        childFile = new TreeNode("readme.txt", "file", "/readme.txt");
+        rootNode = new TreeNode("root", NodeType.DIRECTORY, "/");
+        childDir = new TreeNode("documents", NodeType.DIRECTORY, "/documents");
+        childFile = new TreeNode("readme.txt", NodeType.FILE, "/readme.txt");
     }
     
     @Test
@@ -25,7 +25,7 @@ class JSONTreeBuilderTest {
         
         assertNotNull(json);
         assertTrue(json.contains("\"name\":\"root\""));
-        assertTrue(json.contains("\"type\":\"directory\""));
+        assertTrue(json.contains("\"type\":\"DIRECTORY\""));
         assertTrue(json.contains("\"name\":\"readme.txt\""));
     }
     
@@ -54,7 +54,7 @@ class JSONTreeBuilderTest {
     
     @Test
     void testToJSONPreservesStructure() {
-        TreeNode file1 = new TreeNode("file1.txt", "file", "/documents/file1.txt");
+        TreeNode file1 = new TreeNode("file1.txt", NodeType.FILE, "/documents/file1.txt");
         
         childDir.addChild(file1);
         rootNode.addChild(childDir);
@@ -73,13 +73,13 @@ class JSONTreeBuilderTest {
     
     @Test
     void testToJSONWithEmptyChildren() {
-        TreeNode emptyDir = new TreeNode("empty", "directory", "/empty");
+        TreeNode emptyDir = new TreeNode("empty", NodeType.DIRECTORY, "/empty");
         
         String json = JSONTreeBuilder.toJSON(emptyDir, false);
         JsonObject parsed = JsonParser.parseString(json).getAsJsonObject();
         
         assertEquals("empty", parsed.get("name").getAsString());
-        assertEquals("directory", parsed.get("type").getAsString());
+        assertEquals("DIRECTORY", parsed.get("type").getAsString());
         assertEquals("/empty", parsed.get("path").getAsString());
         JsonArray children = parsed.getAsJsonArray("children");
         assertEquals(0, children.size());
@@ -87,10 +87,10 @@ class JSONTreeBuilderTest {
     
     @Test
     void testToJSONWithDeepNesting() {
-        TreeNode level1 = new TreeNode("level1", "directory", "/level1");
-        TreeNode level2 = new TreeNode("level2", "directory", "/level1/level2");
-        TreeNode level3 = new TreeNode("level3", "directory", "/level1/level2/level3");
-        TreeNode deepFile = new TreeNode("deep.txt", "file", "/level1/level2/level3/deep.txt");
+        TreeNode level1 = new TreeNode("level1", NodeType.DIRECTORY, "/level1");
+        TreeNode level2 = new TreeNode("level2", NodeType.DIRECTORY, "/level1/level2");
+        TreeNode level3 = new TreeNode("level3", NodeType.DIRECTORY, "/level1/level2/level3");
+        TreeNode deepFile = new TreeNode("deep.txt", NodeType.FILE, "/level1/level2/level3/deep.txt");
         
         level3.addChild(deepFile);
         level2.addChild(level3);
@@ -108,9 +108,9 @@ class JSONTreeBuilderTest {
     
     @Test
     void testToJSONWithMultipleSiblings() {
-        TreeNode file1 = new TreeNode("file1.txt", "file", "/file1.txt");
-        TreeNode file2 = new TreeNode("file2.txt", "file", "/file2.txt");
-        TreeNode dir1 = new TreeNode("dir1", "directory", "/dir1");
+        TreeNode file1 = new TreeNode("file1.txt", NodeType.FILE, "/file1.txt");
+        TreeNode file2 = new TreeNode("file2.txt", NodeType.FILE, "/file2.txt");
+        TreeNode dir1 = new TreeNode("dir1", NodeType.DIRECTORY, "/dir1");
         
         rootNode.addChild(file1);
         rootNode.addChild(file2);
@@ -128,7 +128,7 @@ class JSONTreeBuilderTest {
         String json = JSONTreeBuilder.toJSON(childFile, false);
         JsonObject parsed = JsonParser.parseString(json).getAsJsonObject();
         
-        assertEquals("file", parsed.get("type").getAsString());
+        assertEquals("FILE", parsed.get("type").getAsString());
     }
     
     @Test
@@ -136,7 +136,7 @@ class JSONTreeBuilderTest {
         String json = JSONTreeBuilder.toJSON(childDir, false);
         JsonObject parsed = JsonParser.parseString(json).getAsJsonObject();
         
-        assertEquals("directory", parsed.get("type").getAsString());
+        assertEquals("DIRECTORY", parsed.get("type").getAsString());
     }
     
     @Test
@@ -149,7 +149,7 @@ class JSONTreeBuilderTest {
     
     @Test
     void testToJSONWithSpecialCharactersInName() {
-        TreeNode specialNode = new TreeNode("file with spaces & special.txt", "file", "/special/file with spaces & special.txt");
+        TreeNode specialNode = new TreeNode("file with spaces & special.txt", NodeType.FILE, "/special/file with spaces & special.txt");
         
         String json = JSONTreeBuilder.toJSON(specialNode, false);
         
