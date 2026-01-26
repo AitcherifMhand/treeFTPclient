@@ -15,7 +15,7 @@ public class PassCommand extends Commands {
     
     @Override
     public boolean execute() throws IOException {
-        client.sendCommand("PASS " + password);
+        client.sendCommand("PASS " + password );
         String response = client.readResponse();
         return isSuccessResponse(response);
     }

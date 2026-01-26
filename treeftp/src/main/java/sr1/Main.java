@@ -1,4 +1,5 @@
 package sr1;
+
 import java.io.*;
 import sr1.exception.*;
 import sr1.tree.*;
@@ -7,7 +8,8 @@ public class Main {
     // Main method to run the Client
     public static void main(String[] args) throws ConnectionException {
         if (args.length < 1) {
-            System.out.println("Usage: java -jar TreeFtp.jar <server> [username] [password] [-json] [-depth N] [-bfs] [-dir] [-f] [-port N]");
+            System.out.println(
+                    "Usage: java -jar TreeFtp.jar <server> [username] [password] [-json] [-depth N] [-bfs] [-dir] [-f] [-port N]");
             System.out.println("Options:");
             System.out.println("  -json       Output as JSON instead of text tree");
             System.out.println("  -depth N    Limit tree depth to N levels");
@@ -28,18 +30,18 @@ public class Main {
         boolean dirMode = false;
         boolean fullInfo = false;
         int argIndex = 1;
-        
+
         if (argIndex < args.length && !args[argIndex].startsWith("-")) {
             username = args[argIndex++];
         }
-        
+
         if (argIndex < args.length && !args[argIndex].startsWith("-")) {
             password = args[argIndex++];
         }
-        
+
         while (argIndex < args.length) {
             String arg = args[argIndex];
-            
+
             if (arg.equalsIgnoreCase("-json")) {
                 jsonMode = true;
                 argIndex++;
@@ -83,18 +85,18 @@ public class Main {
                 System.exit(1);
             }
         }
-        
+
         Client client = new Client(server, port);
         Client.setDirFlag(dirMode);
         Client.setInfoFlag(fullInfo);
-        
+
         try {
             System.out.println("Connecting to " + server + ":" + port + "...");
             client.connect();
-            
+
             System.out.println("\nLogging in as " + username + "...");
             client.login(username, password);
-            
+
             System.out.println("\nConnection successful!");
             if (!jsonMode) {
                 System.out.println("Traversal mode: " + (bfsMode ? "Breadth-First" : "Depth-First"));
@@ -109,7 +111,7 @@ public class Main {
                 }
                 System.out.println();
             }
-            
+
             if (jsonMode) {
                 TreeNode root = client.buildTreeNodeStructure("", maxDepth, bfsMode);
                 String json = JSONTreeBuilder.toJSON(root);
@@ -117,15 +119,14 @@ public class Main {
             } else {
                 client.getTree("", maxDepth, bfsMode);
             }
-            
+
             client.disconnect();
             if (!jsonMode) {
                 System.out.println("\nConnection closed!");
             }
-            
+
         } catch (IOException e) {
             System.err.println("Error: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 }
